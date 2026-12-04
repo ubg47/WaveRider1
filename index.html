@@ -1,6 +1,46 @@
 <!DOCTYPE html>
 <html lang="en-us">
 <head>
+	<script>
+(function () {
+    // Disable Cloudflare RUM on GitHub Pages
+    window.addEventListener("DOMContentLoaded", function () {
+        const originalFetch = window.fetch;
+
+        window.fetch = function (url, options) {
+            const target = typeof url === "string" ? url : url.url;
+
+            if (target && target.includes("/cdn-cgi/rum")) {
+                return Promise.resolve(new Response("", {
+                    status: 204
+                }));
+            }
+
+            return originalFetch.apply(this, arguments);
+        };
+
+        const originalOpen = XMLHttpRequest.prototype.open;
+
+        XMLHttpRequest.prototype.open = function (method, url) {
+            if (String(url).includes("/cdn-cgi/rum")) {
+                this.__blockRUM = true;
+            }
+
+            return originalOpen.apply(this, arguments);
+        };
+
+        const originalSend = XMLHttpRequest.prototype.send;
+
+        XMLHttpRequest.prototype.send = function () {
+            if (this.__blockRUM) {
+                return;
+            }
+
+            return originalSend.apply(this, arguments);
+        };
+    });
+})();
+</script>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <style data-src="game.css">
